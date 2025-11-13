@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn2:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:bpsim="http://www.bpsim.org/schemas/1.0" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:drools="http://www.jboss.org/drools" id="_ZSXekKKYED6z261IF6nDPw" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd http://www.jboss.org/drools drools.xsd http://www.bpsim.org/schemas/1.0 bpsim.xsd http://www.omg.org/spec/DD/20100524/DC DC.xsd http://www.omg.org/spec/DD/20100524/DI DI.xsd " exporter="jBPM Process Modeler" exporterVersion="2.0" targetNamespace="http://www.omg.org/bpmn20">
+  <bpmn2:collaboration id="_267028D8-D696-49C1-BD02-350A84F50476" name="Default Collaboration">
+    <bpmn2:participant id="_E176338D-8E33-447D-BC81-22572D211769" name="Pool Participant" processRef="checkout_process"/>
+  </bpmn2:collaboration>
+  <bpmn2:process id="checkout_process" drools:packageName="com.example" drools:version="1.0" drools:adHoc="false" name="Marketplace Checkout" isExecutable="true" processType="Public">
+    <bpmn2:sequenceFlow id="Flow1" sourceRef="StartCheckout" targetRef="VerifyStock"/>
+    <bpmn2:sequenceFlow id="Flow2" sourceRef="VerifyStock" targetRef="CalculateTotal"/>
+    <bpmn2:sequenceFlow id="Flow3" sourceRef="CalculateTotal" targetRef="ProcessPayment"/>
+    <bpmn2:sequenceFlow id="Flow4" sourceRef="ProcessPayment" targetRef="PaymentGateway"/>
+    <bpmn2:sequenceFlow id="Flow5" sourceRef="PaymentGateway" targetRef="SendNotification">
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression" language="http://www.java.com/java"><![CDATA[${paymentStatus == "SUCCESS"}]]></bpmn2:conditionExpression>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow7" sourceRef="SendNotification" targetRef="EndSuccess"/>
+    <bpmn2:sequenceFlow id="Flow6" sourceRef="PaymentGateway" targetRef="EndFailed">
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression" language="http://www.java.com/java"><![CDATA[${paymentStatus == "FAILED"}]]></bpmn2:conditionExpression>
+    </bpmn2:sequenceFlow>
+    <bpmn2:startEvent id="StartCheckout" name="Start Checkout">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Start Checkout]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+      <bpmn2:outgoing>Flow1</bpmn2:outgoing>
+    </bpmn2:startEvent>
+    <bpmn2:task id="VerifyStock" drools:taskName="verifyStock" name="Verify Stock">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Verify Stock]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow1</bpmn2:incoming>
+      <bpmn2:outgoing>Flow2</bpmn2:outgoing>
+      <bpmn2:ioSpecification>
+        <bpmn2:dataInput id="VerifyStock_TaskNameInputX" drools:dtype="Object" name="TaskName"/>
+        <bpmn2:inputSet>
+          <bpmn2:dataInputRefs>VerifyStock_TaskNameInputX</bpmn2:dataInputRefs>
+        </bpmn2:inputSet>
+      </bpmn2:ioSpecification>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>VerifyStock_TaskNameInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[Task]]></bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[VerifyStock_TaskNameInputX]]></bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+    </bpmn2:task>
+    <bpmn2:task id="CalculateTotal" drools:taskName="calculateTotal" name="Calculate Total">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Calculate Total]]></drools:metaValue>
+        </drools:metaData>
+        <drools:onEntry-script scriptFormat="http://www.java.com/java">
+          <drools:script><![CDATA[java System.out.println("Calculating total..."); Map model = (Map) kcontext.getVariable("model"); model.put("totalPrice", 250_000); kcontext.setVariable("model", model);]]></drools:script>
+        </drools:onEntry-script>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow2</bpmn2:incoming>
+      <bpmn2:outgoing>Flow3</bpmn2:outgoing>
+      <bpmn2:ioSpecification>
+        <bpmn2:dataInput id="CalculateTotal_TaskNameInputX" drools:dtype="Object" name="TaskName"/>
+        <bpmn2:inputSet>
+          <bpmn2:dataInputRefs>CalculateTotal_TaskNameInputX</bpmn2:dataInputRefs>
+        </bpmn2:inputSet>
+      </bpmn2:ioSpecification>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>CalculateTotal_TaskNameInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[Task]]></bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[CalculateTotal_TaskNameInputX]]></bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+    </bpmn2:task>
+    <bpmn2:task id="ProcessPayment" drools:taskName="processPayment" name="Process Payment">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Process Payment]]></drools:metaValue>
+        </drools:metaData>
+        <drools:onEntry-script scriptFormat="http://www.java.com/java">
+          <drools:script><![CDATA[java System.out.println("Processing payment..."); Map model = (Map) kcontext.getVariable("model"); model.put("paymentStatus", "SUCCESS"); kcontext.setVariable("model", model);]]></drools:script>
+        </drools:onEntry-script>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow3</bpmn2:incoming>
+      <bpmn2:outgoing>Flow4</bpmn2:outgoing>
+      <bpmn2:ioSpecification>
+        <bpmn2:dataInput id="ProcessPayment_TaskNameInputX" drools:dtype="Object" name="TaskName"/>
+        <bpmn2:inputSet>
+          <bpmn2:dataInputRefs>ProcessPayment_TaskNameInputX</bpmn2:dataInputRefs>
+        </bpmn2:inputSet>
+      </bpmn2:ioSpecification>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>ProcessPayment_TaskNameInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[Task]]></bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[ProcessPayment_TaskNameInputX]]></bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+    </bpmn2:task>
+    <bpmn2:exclusiveGateway id="PaymentGateway" name="Payment Success?" gatewayDirection="Diverging">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Payment Success?]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow4</bpmn2:incoming>
+      <bpmn2:outgoing>Flow6</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow5</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:task id="SendNotification" drools:taskName="sendNotification" name="Send Notification">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Send Notification]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow5</bpmn2:incoming>
+      <bpmn2:outgoing>Flow7</bpmn2:outgoing>
+      <bpmn2:ioSpecification>
+        <bpmn2:dataInput id="SendNotification_TaskNameInputX" drools:dtype="Object" name="TaskName"/>
+        <bpmn2:inputSet>
+          <bpmn2:dataInputRefs>SendNotification_TaskNameInputX</bpmn2:dataInputRefs>
+        </bpmn2:inputSet>
+      </bpmn2:ioSpecification>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>SendNotification_TaskNameInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[Task]]></bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[SendNotification_TaskNameInputX]]></bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+    </bpmn2:task>
+    <bpmn2:endEvent id="EndSuccess" name="Checkout Success">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Checkout Success]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow7</bpmn2:incoming>
+    </bpmn2:endEvent>
+    <bpmn2:endEvent id="EndFailed" name="Checkout Failed">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Checkout Failed]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow6</bpmn2:incoming>
+    </bpmn2:endEvent>
+  </bpmn2:process>
+  <bpmndi:BPMNDiagram>
+    <bpmndi:BPMNPlane bpmnElement="checkout_process">
+      <bpmndi:BPMNShape id="shape_EndFailed" bpmnElement="EndFailed">
+        <dc:Bounds height="56" width="56" x="664" y="131.5"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_EndSuccess" bpmnElement="EndSuccess">
+        <dc:Bounds height="56" width="56" x="809" y="48"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_SendNotification" bpmnElement="SendNotification">
+        <dc:Bounds height="55" width="85" x="664" y="36.5"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_PaymentGateway" bpmnElement="PaymentGateway">
+        <dc:Bounds height="56" width="56" x="572" y="84"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_ProcessPayment" bpmnElement="ProcessPayment">
+        <dc:Bounds height="55" width="85" x="427" y="72.5"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_CalculateTotal" bpmnElement="CalculateTotal">
+        <dc:Bounds height="55" width="85" x="282" y="72.5"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_VerifyStock" bpmnElement="VerifyStock">
+        <dc:Bounds height="55" width="85" x="137" y="72.5"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_StartCheckout" bpmnElement="StartCheckout">
+        <dc:Bounds height="56" width="56" x="45" y="84"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge_shape_PaymentGateway_to_shape_EndFailed" bpmnElement="Flow6">
+        <di:waypoint x="604" y="100"/>
+        <di:waypoint x="664.0078144082805" y="147.5"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_shape_SendNotification_to_shape_EndSuccess" bpmnElement="Flow7">
+        <di:waypoint x="749" y="64"/>
+        <di:waypoint x="809" y="64"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_shape_PaymentGateway_to_shape_SendNotification" bpmnElement="Flow5">
+        <di:waypoint x="604" y="100"/>
+        <di:waypoint x="664" y="64"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_shape_ProcessPayment_to_shape_PaymentGateway" bpmnElement="Flow4">
+        <di:waypoint x="512" y="100"/>
+        <di:waypoint x="572" y="100"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_shape_CalculateTotal_to_shape_ProcessPayment" bpmnElement="Flow3">
+        <di:waypoint x="367" y="100"/>
+        <di:waypoint x="427" y="100"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_shape_VerifyStock_to_shape_CalculateTotal" bpmnElement="Flow2">
+        <di:waypoint x="222" y="100"/>
+        <di:waypoint x="282" y="100"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_shape_StartCheckout_to_shape_VerifyStock" bpmnElement="Flow1">
+        <di:waypoint x="77" y="100"/>
+        <di:waypoint x="137" y="100"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmn2:relationship type="BPSimData">
+    <bpmn2:extensionElements>
+      <bpsim:BPSimData>
+        <bpsim:Scenario id="default" name="Simulationscenario">
+          <bpsim:ScenarioParameters/>
+          <bpsim:ElementParameters elementRef="SendNotification">
+            <bpsim:TimeParameters>
+              <bpsim:ProcessingTime>
+                <bpsim:NormalDistribution mean="0" standardDeviation="0"/>
+              </bpsim:ProcessingTime>
+            </bpsim:TimeParameters>
+            <bpsim:ResourceParameters>
+              <bpsim:Availability>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Availability>
+              <bpsim:Quantity>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Quantity>
+            </bpsim:ResourceParameters>
+            <bpsim:CostParameters>
+              <bpsim:UnitCost>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:UnitCost>
+            </bpsim:CostParameters>
+          </bpsim:ElementParameters>
+          <bpsim:ElementParameters elementRef="ProcessPayment">
+            <bpsim:TimeParameters>
+              <bpsim:ProcessingTime>
+                <bpsim:NormalDistribution mean="0" standardDeviation="0"/>
+              </bpsim:ProcessingTime>
+            </bpsim:TimeParameters>
+            <bpsim:ResourceParameters>
+              <bpsim:Availability>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Availability>
+              <bpsim:Quantity>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Quantity>
+            </bpsim:ResourceParameters>
+            <bpsim:CostParameters>
+              <bpsim:UnitCost>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:UnitCost>
+            </bpsim:CostParameters>
+          </bpsim:ElementParameters>
+          <bpsim:ElementParameters elementRef="CalculateTotal">
+            <bpsim:TimeParameters>
+              <bpsim:ProcessingTime>
+                <bpsim:NormalDistribution mean="0" standardDeviation="0"/>
+              </bpsim:ProcessingTime>
+            </bpsim:TimeParameters>
+            <bpsim:ResourceParameters>
+              <bpsim:Availability>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Availability>
+              <bpsim:Quantity>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Quantity>
+            </bpsim:ResourceParameters>
+            <bpsim:CostParameters>
+              <bpsim:UnitCost>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:UnitCost>
+            </bpsim:CostParameters>
+          </bpsim:ElementParameters>
+          <bpsim:ElementParameters elementRef="VerifyStock">
+            <bpsim:TimeParameters>
+              <bpsim:ProcessingTime>
+                <bpsim:NormalDistribution mean="0" standardDeviation="0"/>
+              </bpsim:ProcessingTime>
+            </bpsim:TimeParameters>
+            <bpsim:ResourceParameters>
+              <bpsim:Availability>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Availability>
+              <bpsim:Quantity>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Quantity>
+            </bpsim:ResourceParameters>
+            <bpsim:CostParameters>
+              <bpsim:UnitCost>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:UnitCost>
+            </bpsim:CostParameters>
+          </bpsim:ElementParameters>
+          <bpsim:ElementParameters elementRef="StartCheckout">
+            <bpsim:TimeParameters>
+              <bpsim:ProcessingTime>
+                <bpsim:NormalDistribution mean="0" standardDeviation="0"/>
+              </bpsim:ProcessingTime>
+            </bpsim:TimeParameters>
+          </bpsim:ElementParameters>
+        </bpsim:Scenario>
+      </bpsim:BPSimData>
+    </bpmn2:extensionElements>
+    <bpmn2:source>_ZSXekKKYED6z261IF6nDPw</bpmn2:source>
+    <bpmn2:target>_ZSXekKKYED6z261IF6nDPw</bpmn2:target>
+  </bpmn2:relationship>
+</bpmn2:definitions>
